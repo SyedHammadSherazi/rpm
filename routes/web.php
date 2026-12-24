@@ -15,6 +15,13 @@ use App\Http\Controllers\Store\CheckoutController;
 use App\Http\Controllers\Store\OrderController;
 use Illuminate\Support\Facades\Route;
 
+// Language switch (English / Urdu). The choice is kept in the session.
+Route::get('/language/{locale}', function (string $locale) {
+    session(['locale' => $locale]);
+
+    return redirect()->back();
+})->whereIn('locale', \App\Http\Middleware\SetLocale::LOCALES)->name('locale.switch');
+
 // Public storefront
 Route::controller(CatalogController::class)->group(function () {
     Route::get('/', 'home')->name('store.home');

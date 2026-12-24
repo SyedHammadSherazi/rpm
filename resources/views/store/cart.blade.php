@@ -1,11 +1,11 @@
 @extends('store.layout')
 
-@section('title', 'Your cart')
+@section('title', __('store.cart.title'))
 
 @section('content')
 <div class="container page-head">
-    <div class="crumbs"><a href="{{ route('store.home') }}">Home</a> / Cart</div>
-    <h1>Your Cart</h1>
+    <div class="crumbs"><a href="{{ route('store.home') }}">{{ __('store.nav.home') }}</a> / {{ __('store.cart.title') }}</div>
+    <h1>{{ __('store.cart.title') }}</h1>
 </div>
 
 <section style="padding-top:20px">
@@ -15,8 +15,8 @@
 
         @if ($items->isEmpty())
             <div class="empty">
-                Your cart is empty.
-                <div style="margin-top:14px"><a href="{{ route('store.parts') }}" class="btn btn-red">Continue shopping</a></div>
+                {{ __('store.cart.empty') }}
+                <div style="margin-top:14px"><a href="{{ route('store.parts') }}" class="btn btn-red">{{ __('store.cart.continue') }}</a></div>
             </div>
         @else
             <div class="cart-layout">
@@ -30,17 +30,17 @@
                         <div class="cart-row" data-product-id="{{ $p->id }}">
                             <div class="cart-thumb">{{ $p->sku }}</div>
                             <div class="cart-info">
-                                <h3>{{ $p->name }}</h3>
-                                <p class="muted">{{ $p->category->name }}{{ $p->brand ? ' · '.$p->brand->name : '' }}</p>
+                                <h3>{{ $p->display_name }}</h3>
+                                <p class="muted">{{ $p->category->display_name }}{{ $p->brand ? ' · '.$p->brand->name : '' }}</p>
                                 <div class="price">{{ $site['currency'] }} {{ number_format($p->effectivePrice()) }}</div>
                             </div>
 
                             <form method="POST" action="{{ route('cart.update', $p->id) }}" class="js-cart-update stepper" data-max="{{ $max }}">
                                 @csrf
                                 @method('PATCH')
-                                <button type="submit" name="quantity" value="{{ $qty - 1 }}" class="step" aria-label="Decrease quantity" @disabled($qty <= 1)>−</button>
+                                <button type="submit" name="quantity" value="{{ $qty - 1 }}" class="step" aria-label="{{ __('store.cart.decrease') }}" @disabled($qty <= 1)>−</button>
                                 <span class="qty-value">{{ $qty }}</span>
-                                <button type="submit" name="quantity" value="{{ $qty + 1 }}" class="step" aria-label="Increase quantity" @disabled($qty >= $max)>+</button>
+                                <button type="submit" name="quantity" value="{{ $qty + 1 }}" class="step" aria-label="{{ __('store.cart.increase') }}" @disabled($qty >= $max)>+</button>
                             </form>
 
                             <div class="line-total">{{ $site['currency'] }} {{ number_format($row['line_total']) }}</div>
@@ -48,21 +48,21 @@
                             <form method="POST" action="{{ route('cart.remove', $p->id) }}" class="js-cart-remove">
                                 @csrf
                                 @method('DELETE')
-                                <button type="submit" class="remove">Remove</button>
+                                <button type="submit" class="remove">{{ __('store.cart.remove') }}</button>
                             </form>
                         </div>
                     @endforeach
                 </div>
 
                 <aside class="summary">
-                    <h3>Order summary</h3>
-                    <div class="sum-row"><span>Items</span><span id="cart-items">{{ $items->sum('quantity') }}</span></div>
-                    <div class="sum-row total"><span>Subtotal</span><span id="cart-subtotal">{{ $site['currency'] }} {{ number_format($subtotal) }}</span></div>
-                    <p class="muted" style="font-size:13px">Payment is made manually by bank transfer or mobile wallet. Our team verifies it and confirms your order.</p>
+                    <h3>{{ __('store.cart.summary') }}</h3>
+                    <div class="sum-row"><span>{{ __('store.cart.items') }}</span><span id="cart-items">{{ $items->sum('quantity') }}</span></div>
+                    <div class="sum-row total"><span>{{ __('store.cart.subtotal') }}</span><span id="cart-subtotal">{{ $site['currency'] }} {{ number_format($subtotal) }}</span></div>
+                    <p class="muted" style="font-size:13px">{{ __('store.cart.payment_note') }}</p>
                     @guest
-                        <div class="alert err" style="margin:0">You need an account to place an order. Log in or register to continue.</div>
+                        <div class="alert err" style="margin:0">{{ __('store.cart.login_needed') }}</div>
                     @endguest
-                    <a href="{{ route('checkout.create') }}" class="btn btn-red" style="width:100%">Proceed to checkout →</a>
+                    <a href="{{ route('checkout.create') }}" class="btn btn-red" style="width:100%">{{ __('store.cart.checkout') }}</a>
                 </aside>
             </div>
         @endif

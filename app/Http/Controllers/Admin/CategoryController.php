@@ -69,6 +69,8 @@ class CategoryController extends Controller
         return [
             'name' => ['required', 'string', 'max:100', 'unique:categories,name'.($category ? ','.$category->id : '')],
             'description' => ['nullable', 'string', 'max:500'],
+            'name_ur' => ['nullable', 'string', 'max:100'],
+            'description_ur' => ['nullable', 'string', 'max:500'],
         ];
     }
 }

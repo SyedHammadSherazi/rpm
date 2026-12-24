@@ -26,6 +26,7 @@ class AppServiceProvider extends ServiceProvider
         View::composer('store.*', function ($view) {
             $view->with('site', StoreSettings::all());
             $view->with('cartCount', Cart::count());
+            $view->with('otherLocale', app()->getLocale() === 'ur' ? 'en' : 'ur');
         });
     }
 }

@@ -1,11 +1,15 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+<html lang="{{ app()->getLocale() }}" dir="{{ app()->getLocale() === 'ur' ? 'rtl' : 'ltr' }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     @if ($site['favicon'])<link rel="icon" href="{{ $site['favicon'] }}">@endif
-    <title>@yield('title', 'Motorcycle Parts Partner') | {{ $site['full_name'] }}</title>
+    <title>@yield('title', $site['hero_highlight']) | {{ $site['full_name'] }}</title>
+    @if (app()->getLocale() === 'ur')
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;700&display=swap" rel="stylesheet">
+    @endif
     <style>
         *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
         :root {
@@ -236,6 +240,39 @@
             footer .cols { grid-template-columns: 1fr; }
             .filters input, .filters select { min-width: 0; width: 100%; }
         }
+        /* Mobile menu + language switch */
+        .lang-switch { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border: 1px solid var(--line); border-radius: 999px; font-size: 14px; font-weight: 700; color: var(--navy); white-space: nowrap; }
+        .lang-switch:hover { border-color: var(--red); color: var(--red); }
+        .menu-toggle { display: none; width: 40px; height: 40px; border: 1px solid var(--line); border-radius: 10px; background: #fff; cursor: pointer; place-items: center; color: var(--ink); }
+        .mobile-menu { display: none; border-top: 1px solid var(--line); background: #fff; }
+        .mobile-menu.open { display: block; }
+        .mobile-menu a { display: block; padding: 13px 4%; font-weight: 600; border-bottom: 1px solid #f1f5f9; }
+        .mobile-menu a:hover, .mobile-menu a.active { color: var(--red); }
+        .mobile-menu .lang-row { padding: 14px 4%; }
+        @media (max-width: 1100px) {
+            nav.menu { display: none; }
+            .menu-toggle { display: grid; }
+        }
+        /* Urdu: Nastaliq script needs taller lines; numbers and Latin stay as they are */
+        html[lang="ur"] body { font-family: "Noto Nastaliq Urdu", "Jameel Noori Nastaleeq", serif; line-height: 2.1; }
+        html[lang="ur"] .title, html[lang="ur"] .hero h1, html[lang="ur"] .page-head h1 { line-height: 1.7; }
+        html[dir="rtl"] .toast { right: auto; left: 20px; }
+        html[dir="rtl"] .toast.ok { border-left: 0; border-right: 5px solid #22c55e; }
+        html[dir="rtl"] .toast.err { border-left: 0; border-right: 5px solid var(--red); }
+        html[dir="rtl"] .mobile-menu a { text-align: right; }
+        @media (max-width: 760px) {
+            .topbar .info span:nth-child(n+2) { display: none; }
+            header.site .container { height: 64px; }
+            .header-actions .login span { display: none; }
+            .lang-switch .lang-long { display: none; }
+        }
+        @media (max-width: 480px) {
+            .header-actions .icon-btn { display: none; }
+            .header-actions { gap: 8px; }
+            .lang-switch { padding: 6px 10px; font-size: 13px; }
+            .logo-text strong { font-size: 18px; }
+            .logo-text span { display: none; }
+        }
     </style>
 </head>
 <body>
@@ -257,7 +294,7 @@
 
     <header class="site">
         <div class="container">
-            <a href="{{ route('store.home') }}" class="logo" aria-label="{{ $site['name'] }} home">
+            <a href="{{ route('store.home') }}" class="logo" aria-label="{{ $site['name'] }}">
                 @if ($site['logo'])
                     <img src="{{ $site['logo'] }}" alt="{{ $site['name'] }}" class="site-logo">
                 @else
@@ -270,37 +307,59 @@
             </a>
 
             <nav class="menu">
-                <a href="{{ route('store.home') }}" class="{{ request()->routeIs('store.home') ? 'active' : '' }}">Home</a>
-                <a href="{{ route('store.parts') }}" class="{{ request()->routeIs('store.parts') ? 'active' : '' }}">Shop</a>
-                <a href="{{ route('store.home') }}#categories">Categories</a>
-                <a href="{{ route('store.bikes') }}" class="{{ request()->routeIs('store.bike*') ? 'active' : '' }}">Motorcycle Brands</a>
-                <a href="{{ route('store.home') }}#why">About Us</a>
-                <a href="{{ route('store.home') }}#contact">Contact Us</a>
-                <a href="{{ route('store.home') }}#contact">FAQ</a>
+                <a href="{{ route('store.home') }}" class="{{ request()->routeIs('store.home') ? 'active' : '' }}">{{ __('store.nav.home') }}</a>
+                <a href="{{ route('store.parts') }}" class="{{ request()->routeIs('store.parts') ? 'active' : '' }}">{{ __('store.nav.shop') }}</a>
+                <a href="{{ route('store.home') }}#categories">{{ __('store.nav.categories') }}</a>
+                <a href="{{ route('store.bikes') }}" class="{{ request()->routeIs('store.bike*') ? 'active' : '' }}">{{ __('store.nav.brands') }}</a>
+                <a href="{{ route('store.home') }}#why">{{ __('store.nav.about') }}</a>
+                <a href="{{ route('store.home') }}#contact">{{ __('store.nav.contact') }}</a>
+                <a href="{{ route('store.home') }}#contact">{{ __('store.nav.faq') }}</a>
             </nav>
 
             <div class="header-actions">
-                <a href="{{ route('store.parts') }}" class="icon-btn" aria-label="Search parts">
+                <a href="{{ route('store.parts') }}" class="icon-btn" aria-label="{{ __('store.header.search') }}">
                     <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
                 </a>
                 @auth
                     @if (auth()->user()->is_admin)
-                        <a href="{{ route('admin.dashboard') }}" class="login"><span>Admin panel</span></a>
+                        <a href="{{ route('admin.dashboard') }}" class="login"><span>{{ __('store.header.admin') }}</span></a>
                     @else
-                        <a href="{{ route('dashboard') }}" class="login"><span>My account</span></a>
+                        <a href="{{ route('dashboard') }}" class="login"><span>{{ __('store.header.account') }}</span></a>
                     @endif
                 @else
                     <a href="{{ route('login') }}" class="login">
                         <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>
-                        <span>Login / Register</span>
+                        <span>{{ __('store.header.login') }}</span>
                     </a>
                 @endauth
-                <a href="{{ route('cart.index') }}" class="cart-link" aria-label="Shopping cart">
+                <a href="{{ route('cart.index') }}" class="cart-link" aria-label="{{ __('store.header.cart') }}">
                     <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.6 12.2a2 2 0 002 1.6h8.8a2 2 0 002-1.6L22 7H6"/></svg>
                     <span id="cart-count" class="cart-badge" data-count="{{ $cartCount }}">{{ $cartCount }}</span>
                 </a>
+                <a href="{{ route('locale.switch', $otherLocale) }}" class="lang-switch" hreflang="{{ $otherLocale }}" aria-label="{{ __('store.header.language') }}">
+                    <span>{{ __('store.lang.'.$otherLocale) }}</span>
+                </a>
+                <button type="button" class="menu-toggle" id="menu-toggle" aria-controls="mobile-menu" aria-expanded="false" aria-label="{{ __('store.header.menu') }}">
+                    <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+                </button>
             </div>
         </div>
+
+        <nav class="mobile-menu" id="mobile-menu" aria-label="Mobile">
+            <a href="{{ route('store.home') }}">{{ __('store.nav.home') }}</a>
+            <a href="{{ route('store.parts') }}">{{ __('store.nav.shop') }}</a>
+            <a href="{{ route('store.home') }}#categories">{{ __('store.nav.categories') }}</a>
+            <a href="{{ route('store.bikes') }}">{{ __('store.nav.brands') }}</a>
+            <a href="{{ route('store.home') }}#why">{{ __('store.nav.about') }}</a>
+            <a href="{{ route('store.home') }}#contact">{{ __('store.nav.contact') }}</a>
+            <a href="{{ route('store.home') }}#contact">{{ __('store.nav.faq') }}</a>
+            @guest
+                <a href="{{ route('login') }}">{{ __('store.header.login') }}</a>
+            @endguest
+            <div class="lang-row">
+                <a href="{{ route('locale.switch', $otherLocale) }}" class="lang-switch" style="border-bottom:0;padding:8px 14px">{{ __('store.lang.'.$otherLocale) }}</a>
+            </div>
+        </nav>
     </header>
 
     <div id="toast" class="toast" role="status" aria-live="polite"></div>
@@ -333,25 +392,25 @@
                 @endif
             </div>
             <div>
-                <h4>Quick Links</h4>
+                <h4>{{ __('store.footer.quick_links') }}</h4>
                 <ul>
-                    <li><a href="{{ route('store.home') }}">Home</a></li>
-                    <li><a href="{{ route('store.parts') }}">Shop</a></li>
-                    <li><a href="{{ route('store.home') }}#categories">Categories</a></li>
-                    <li><a href="{{ route('store.bikes') }}">Motorcycle Brands</a></li>
-                    <li><a href="{{ route('store.home') }}#why">About Us</a></li>
+                    <li><a href="{{ route('store.home') }}">{{ __('store.nav.home') }}</a></li>
+                    <li><a href="{{ route('store.parts') }}">{{ __('store.nav.shop') }}</a></li>
+                    <li><a href="{{ route('store.home') }}#categories">{{ __('store.nav.categories') }}</a></li>
+                    <li><a href="{{ route('store.bikes') }}">{{ __('store.nav.brands') }}</a></li>
+                    <li><a href="{{ route('store.home') }}#why">{{ __('store.nav.about') }}</a></li>
                 </ul>
             </div>
             <div>
-                <h4>Customer Care</h4>
+                <h4>{{ __('store.footer.customer_care') }}</h4>
                 <ul>
-                    <li><a href="{{ route('store.home') }}#contact">Contact Us</a></li>
-                    <li><a href="{{ route('store.home') }}#contact">FAQ</a></li>
-                    <li><a href="{{ $whatsapp }}" target="_blank" rel="noopener">WhatsApp Support</a></li>
+                    <li><a href="{{ route('store.home') }}#contact">{{ __('store.nav.contact') }}</a></li>
+                    <li><a href="{{ route('store.home') }}#contact">{{ __('store.nav.faq') }}</a></li>
+                    <li><a href="{{ $whatsapp }}" target="_blank" rel="noopener">{{ __('store.footer.whatsapp_support') }}</a></li>
                 </ul>
             </div>
             <div>
-                <h4>Get In Touch</h4>
+                <h4>{{ __('store.footer.get_in_touch') }}</h4>
                 <ul>
                     <li>{{ $site['address'] }}</li>
                     <li>{{ $site['phone'] }}</li>
@@ -361,10 +420,11 @@
             </div>
         </div>
         <div class="container bottom">
-            <span>© {{ date('Y') }} {{ $site['name'] }} - {{ $site['full_name'] }}. All Rights Reserved.</span>
+            <span>{{ __('store.footer.copyright', ['year' => date('Y'), 'name' => $site['name'], 'full_name' => $site['full_name']]) }}</span>
         </div>
     </footer>
 <script>
+window.RPM_I18N = @json(__('store.js'));
 (function () {
     var badge = document.getElementById('cart-count');
     var toast = document.getElementById('toast');
@@ -412,12 +472,20 @@
                     notify(data.message, 'ok');
                     document.dispatchEvent(new CustomEvent('cart:updated', { detail: { data: data, form: form } }));
                 } else {
-                    notify(data.message || 'Could not update cart.', 'err');
+                    notify(data.message || RPM_I18N.update_failed, 'err');
                 }
             });
         })
-        .catch(function () { notify('Network error. Please try again.', 'err'); })
+        .catch(function () { notify(RPM_I18N.network, 'err'); })
         .finally(function () { form.classList.remove('is-busy'); });
+    });
+
+    // Mobile menu
+    var menuBtn = document.getElementById('menu-toggle');
+    var mobileMenu = document.getElementById('mobile-menu');
+    menuBtn.addEventListener('click', function () {
+        var open = mobileMenu.classList.toggle('open');
+        menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
     });
 
     setCount(parseInt(badge.dataset.count || '0', 10));

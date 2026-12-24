@@ -4,14 +4,16 @@
 ## Session Learnings (auto-updated by handoff)
 
 ### Implicit Rules
-- Stack: Laravel 12, PHP 8.2, MySQL 127.0.0.1:3306 (XAMPP), Tailwind 3 via Vite, Breeze auth scaffold
-- Env: DB_DATABASE=rpm_spare_parts, DB_USERNAME=root, APP_URL=http://127.0.0.1:8001, APP_NAME=RPM - Road Parts Market; never print DB_PASSWORD
-- Tests phpunit.xml uses sqlite :memory: — safe for RefreshDatabase
-- Admin account: admin@admin.com / admin@12345 seeded plaintext in DatabaseSeeder — change before deploy
-- Admin routes prefix /admin, names admin.*; bike-models param name bikeModel
-- Public routes names store.*; store.bike uses route-model binding on BikeModel
-- Views: admin pages extend admin.layout; store pages extend store.layout; Tailwind classes need npm run build after new classes
-- Migrations use 2026_12_22_* timestamps
-- Prices in $; no git repo in project
+- Stack: Laravel 12, PHP 8.2, MySQL, Tailwind/Vite, Breeze
+- User writes Roman Urdu; reply in Roman Urdu
+- User pasted PAT in chat → must revoke at github.com/settings/tokens
+- Local DB 127.0.0.1 unusable on Vercel → needs hosted MySQL (Aiven/TiDB)
+- Admin admin@admin.com/admin@12345 → change before deploy
+
+### Key Decisions
+- CLAUDE.md + .handoff excluded via .git/info/exclude → CLAUDE.md holds admin password
+- Push via 'git -c credential.helper= push' → cached cred was other account kotdevgit (403)
+- vercel.json env: cookie sessions, array cache, storage in /tmp → Vercel fs read-only
+- vercel-php@0.7.3 runtime chosen → Vercel lacks native PHP; Railway/Render fallback if unstable
 
 <!-- handoff:learnings:end -->

@@ -1,6 +1,7 @@
 {
   "version": 2,
-  "buildCommand": "npm run build && mkdir -p dist && cp -r public/build dist/build && (cp public/favicon.ico public/robots.txt dist/ 2>/dev/null || true)",
+  "regions": ["bom1"],
+  "buildCommand": "npm run build && mkdir -p dist && cp -r public/build dist/build && (cp -r public/images dist/images 2>/dev/null || true) && (cp public/favicon.ico public/robots.txt dist/ 2>/dev/null || true)",
   "outputDirectory": "dist",
   "functions": {
     "api/index.php": { "runtime": "vercel-php@0.7.3" }

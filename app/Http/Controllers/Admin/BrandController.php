@@ -68,6 +68,7 @@ class BrandController extends Controller
         return [
             'name' => ['required', 'string', 'max:100', 'unique:brands,name'.($brand ? ','.$brand->id : '')],
             'description' => ['nullable', 'string', 'max:500'],
+            'description_ur' => ['nullable', 'string', 'max:500'],
         ];
     }
 }

@@ -32,7 +32,7 @@ class CartController extends Controller
 
         Cart::put($product->id, $newQuantity);
 
-        return $this->succeeded($request, "{$product->name} added to cart.");
+        return $this->succeeded($request, __('store.cart.added', ['name' => $product->display_name]));
     }
 
     public function update(Request $request, int $productId): RedirectResponse|JsonResponse
@@ -43,7 +43,7 @@ class CartController extends Controller
         if ($quantity <= 0 || ! $product) {
             Cart::put($productId, 0);
 
-            return $this->succeeded($request, 'Item removed from cart.', $product);
+            return $this->succeeded($request, __('store.cart.removed'), $product);
         }
 
         if ($error = $this->availabilityError($product, $quantity)) {
@@ -52,20 +52,20 @@ class CartController extends Controller
 
         Cart::put($productId, $quantity);
 
-        return $this->succeeded($request, 'Cart updated.', $product);
+        return $this->succeeded($request, __('store.cart.updated'), $product);
     }
 
     public function remove(Request $request, int $productId): RedirectResponse|JsonResponse
     {
         Cart::put($productId, 0);
 
-        return $this->succeeded($request, 'Item removed from cart.', Product::find($productId));
+        return $this->succeeded($request, __('store.cart.removed'), Product::find($productId));
     }
 
     private function availabilityError(Product $product, int $quantity): ?string
     {
         if (! $product->is_active) {
-            return 'This product is no longer available.';
+            return __('store.cart.inactive');
         }
 
         if (! $product->isInStock()) {
@@ -73,11 +73,11 @@ class CartController extends Controller
         }
 
         if ($quantity > $product->stock_quantity) {
-            return "Only {$product->stock_quantity} of {$product->name} available.";
+            return __('store.cart.only', ['stock' => $product->stock_quantity, 'name' => $product->display_name]);
         }
 
         if ($quantity > Cart::MAX_LINE_QTY) {
-            return 'Maximum '.Cart::MAX_LINE_QTY.' units per item.';
+            return __('store.cart.max', ['max' => Cart::MAX_LINE_QTY]);
         }
 
         return null;

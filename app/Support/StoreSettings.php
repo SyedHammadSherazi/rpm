@@ -10,6 +10,9 @@ use App\Models\Setting;
  */
 class StoreSettings
 {
+    /** Settings that have an Urdu variant (<key>_ur). */
+    public const TRANSLATABLE = ['tagline', 'hero_title', 'hero_highlight', 'hero_subtitle', 'address', 'hours'];
+
     /** Image settings: stored as a path relative to public/, e.g. images/store/logo-x.png */
     public const FILE_KEYS = ['logo', 'favicon', 'hero_image'];
 
@@ -36,6 +39,12 @@ class StoreSettings
             'youtube' => $c['social']['youtube'],
             'instagram' => $c['social']['instagram'],
             'tiktok' => $c['social']['tiktok'],
+            'tagline_ur' => 'ہم سامان نہیں بیچتے، ہم اعتماد بیچتے ہیں۔',
+            'hero_title_ur' => 'آپ کا بھروسے مند',
+            'hero_highlight_ur' => 'موٹر سائیکل پارٹس پارٹنر',
+            'hero_subtitle_ur' => 'معیاری کوالٹی • مناسب قیمت • ماہرانہ رہنمائی',
+            'address_ur' => 'لاہور، پاکستان',
+            'hours_ur' => 'پیر تا ہفتہ، صبح 9 بجے تا شام 8 بجے',
             'bank_name' => '',
             'bank_account_title' => '',
             'bank_account_number' => '',
@@ -71,6 +80,16 @@ class StoreSettings
 
         foreach (self::FILE_KEYS as $key) {
             $values[$key] = ! empty($stored[$key]) ? asset($stored[$key]) : null;
+        }
+
+        // Urdu site: use the Urdu variant when it has text.
+        if (app()->getLocale() === 'ur') {
+            foreach (self::TRANSLATABLE as $key) {
+                $urdu = array_key_exists($key.'_ur', $stored) ? $stored[$key.'_ur'] : self::defaults()[$key.'_ur'];
+                if (filled($urdu)) {
+                    $values[$key] = (string) $urdu;
+                }
+            }
         }
 
         return $values;

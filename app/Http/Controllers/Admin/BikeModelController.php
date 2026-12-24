@@ -86,6 +86,7 @@ class BikeModelController extends Controller
             'name' => ['required', 'string', 'max:100', $uniqueName],
             'engine_cc' => ['nullable', 'integer', 'min:50', 'max:2000'],
             'description' => ['nullable', 'string', 'max:500'],
+            'description_ur' => ['nullable', 'string', 'max:500'],
         ];
     }
 }

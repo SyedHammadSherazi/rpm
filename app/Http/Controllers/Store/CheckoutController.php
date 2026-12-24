@@ -21,7 +21,7 @@ class CheckoutController extends Controller
         $items = Cart::items();
 
         if ($items->isEmpty()) {
-            return redirect()->route('cart.index')->with('error', 'Your cart is empty.');
+            return redirect()->route('cart.index')->with('error', __('store.cart.empty'));
         }
 
         return view('store.checkout', [
@@ -35,7 +35,7 @@ class CheckoutController extends Controller
     public function store(Request $request): RedirectResponse
     {
         if (Cart::items()->isEmpty()) {
-            return redirect()->route('cart.index')->with('error', 'Your cart is empty.');
+            return redirect()->route('cart.index')->with('error', __('store.cart.empty'));
         }
 
         $data = $request->validate([
@@ -48,8 +48,8 @@ class CheckoutController extends Controller
             'payment_method' => ['required', Rule::in(array_keys(Order::PAYMENT_METHODS))],
             'payment_reference' => ['required', 'string', 'min:4', 'max:60'],
         ], [
-            'customer_phone.regex' => 'Enter a valid phone number, e.g. 0300 1234567.',
-            'payment_reference.min' => 'Enter the transaction ID or reference from your payment.',
+            'customer_phone.regex' => __('store.checkout.phone_invalid'),
+            'payment_reference.min' => __('store.checkout.reference_required'),
         ]);
 
         // Price, stock and the order are written in one transaction. Product rows are
@@ -66,13 +66,13 @@ class CheckoutController extends Controller
 
                 if (! $product || ! $product->is_active) {
                     throw ValidationException::withMessages([
-                        'cart' => 'Some items in your cart are no longer available. Please review your cart.',
+                        'cart' => __('store.checkout.unavailable'),
                     ]);
                 }
 
                 if ($product->stock_quantity < $quantity) {
                     throw ValidationException::withMessages([
-                        'cart' => "Only {$product->stock_quantity} of {$product->name} left in stock. Please update your cart.",
+                        'cart' => __('store.checkout.only_left', ['stock' => $product->stock_quantity, 'name' => $product->display_name]),
                     ]);
                 }
 

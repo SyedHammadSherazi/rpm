@@ -105,6 +105,8 @@ class ProductController extends Controller
             'sku' => ['required', 'string', 'max:64', 'unique:products,sku'.($product ? ','.$product->id : '')],
             'name' => ['required', 'string', 'max:255'],
             'description' => ['nullable', 'string', 'max:2000'],
+            'name_ur' => ['nullable', 'string', 'max:255'],
+            'description_ur' => ['nullable', 'string', 'max:2000'],
             'bike_model_ids' => ['nullable', 'array'],
             'bike_model_ids.*' => ['integer', 'exists:bike_models,id'],
             'price' => ['required', 'numeric', 'min:0', 'max:99999999.99'],

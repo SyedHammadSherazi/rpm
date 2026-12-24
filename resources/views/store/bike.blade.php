@@ -1,15 +1,15 @@
 @extends('store.layout')
 
-@section('title', $bikeModel->full_name.' spare parts')
+@section('title', __('store.bike.title', ['name' => $bikeModel->full_name]))
 
 @section('content')
 <div class="container page-head">
-    <div class="crumbs"><a href="{{ route('store.home') }}">Home</a> / <a href="{{ route('store.bikes') }}">Shop by bike</a> / {{ $bikeModel->make }} / {{ $bikeModel->name }}</div>
+    <div class="crumbs"><a href="{{ route('store.home') }}">{{ __('store.nav.home') }}</a> / <a href="{{ route('store.bikes') }}">{{ __('store.bike.crumb') }}</a> / {{ $bikeModel->make }} / {{ $bikeModel->name }}</div>
     <div class="eyebrow">{{ $bikeModel->make }}</div>
-    <h1>{{ $bikeModel->name }} spare parts</h1>
+    <h1>{{ __('store.bike.title', ['name' => $bikeModel->name]) }}</h1>
     <p class="muted" style="margin-top:6px">
-        {{ $bikeModel->engine_cc ? $bikeModel->engine_cc.' cc' : 'Engine not specified' }}
-        @if ($bikeModel->description) · {{ $bikeModel->description }} @endif
+        {{ $bikeModel->engine_cc ? __('store.bikes.cc', ['cc' => $bikeModel->engine_cc]) : __('store.bikes.engine_unknown') }}
+        @if ($bikeModel->display_description) · {{ $bikeModel->display_description }} @endif
     </p>
 </div>
 

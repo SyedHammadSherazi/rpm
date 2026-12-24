@@ -28,6 +28,7 @@ class DatabaseSeeder extends Seeder
         );
 
         $this->seedCatalog();
+        $this->call(UrduTranslationSeeder::class);
     }
 
     private function seedCatalog(): void

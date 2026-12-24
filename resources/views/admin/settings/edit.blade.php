@@ -103,6 +103,28 @@
         </div>
     </section>
 
+    {{-- Urdu text --}}
+    <section class="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+        <h2 class="text-base font-semibold text-slate-900">Urdu text (اردو)</h2>
+        <p class="mb-5 text-sm text-slate-500">Shown on the storefront when a visitor selects اردو. Leave empty to use the English text.</p>
+        <div class="grid grid-cols-1 gap-5 md:grid-cols-2">
+            @foreach ([
+                'tagline_ur' => 'Tagline',
+                'hero_title_ur' => 'Headline',
+                'hero_highlight_ur' => 'Highlight (yellow)',
+                'hero_subtitle_ur' => 'Sub-line',
+                'address_ur' => 'Address',
+                'hours_ur' => 'Opening hours',
+            ] as $key => $text)
+                <div class="{{ in_array($key, ['tagline_ur', 'hero_subtitle_ur']) ? 'md:col-span-2' : '' }}">
+                    <label for="{{ $key }}" class="{{ $label }}">{{ $text }} (اردو)</label>
+                    <input id="{{ $key }}" name="{{ $key }}" type="text" maxlength="200" dir="rtl" value="{{ old($key, $site[$key]) }}" class="{{ $input }}">
+                    @error($key) <p class="{{ $error }}">{{ $message }}</p> @enderror
+                </div>
+            @endforeach
+        </div>
+    </section>
+
     {{-- Manual payment --}}
     <section class="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
         <h2 class="text-base font-semibold text-slate-900">Manual payment details</h2>
